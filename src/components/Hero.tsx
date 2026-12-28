@@ -26,7 +26,7 @@ const Hero = () => {
           playsInline
           preload="auto"
           aria-hidden="true"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-[82%_100%]"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_100%]"
         >
           <source src="/hero/drive.webm" type="video/webm" />
           <source src="/hero/drive.mp4" type="video/mp4" onError={() => setFilm(false)} />
@@ -34,7 +34,7 @@ const Hero = () => {
       ) : (
         <picture>
           <source media="(max-width: 767px)" srcSet="/hero/rover-m.webp" width={1000} height={1720} />
-          <img src="/hero/rover.webp" width={2400} height={1350} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[82%_100%]" />
+          <img src="/hero/rover.webp" width={2400} height={1350} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_100%]" />
         </picture>
       )}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-3/4 bg-[linear-gradient(to_bottom,rgb(22_24_28/.72),rgb(22_24_28/.55)_65%,transparent)]" />
