@@ -101,6 +101,11 @@ const ProjectDetail = () => {
           <section className="mt-16 bg-sage p-6 sm:p-10">
             <h2 className="text-xl font-semibold sm:text-2xl">Result</h2>
             <p className="mt-3 max-w-[44rem] text-lg">{content!.result}</p>
+            {content!.source && (
+              <p className="mt-4">
+                <a href={content!.source.href} target="_blank" rel="noopener noreferrer" className="link font-medium">{content!.source.label}</a>
+              </p>
+            )}
           </section>
         )}
         {project.slug !== "crater-rover" && Demo && (

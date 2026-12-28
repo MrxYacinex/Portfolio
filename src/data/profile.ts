@@ -11,7 +11,7 @@ export const profile = {
     {
       title: "Team lead, AI and software",
       place: "CRATER, ETH Zürich",
-      text: "Responsible for the software architecture of an autonomous rover built by more than 30 students for the European Rover Challenge.",
+      text: "Responsible for the software architecture of an autonomous rover built by more than 70 students for the European Rover Challenge.",
     },
   ],
   education: [
@@ -20,6 +20,7 @@ export const profile = {
     { title: "Systems Programming course", place: "TU Berlin", text: "2025" },
   ],
   awards: [
+    { title: "Best autonomous navigation, European Rover Challenge 2026", text: "With CRATER, among 25 teams at its first entry" },
     { title: "1st place, JiVS Hackathon 2025", text: "For Bubbe.Ai, among more than 50 teams" },
     { title: "Championing Sustainability award", text: "Berlin Senate, $20,000" },
   ],

@@ -44,7 +44,7 @@ const Index = () => {
               I write the software that lets a rover find its own way.
             </h1>
             <p className="mt-6 max-w-prose text-lg text-muted">
-              I'm Yacine, a computer science student at ETH Zürich. I lead AI and software for CRATER, a student team building a rover for the European Rover Challenge, and I like to turn hard subjects into things people can try.
+              I'm Yacine, a computer science student at ETH Zürich. I lead AI and software for CRATER, the student team with the best autonomous navigation at the European Rover Challenge 2026. I also like to turn hard subjects into things people can try.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={`mailto:${profile.email}`} className="btn-sign">Email me</a>
@@ -93,6 +93,7 @@ const Index = () => {
           </Link>
           <div>
             <Title p={rover} />
+            <p className="mt-3 w-fit rounded-sm bg-sign px-2 py-0.5 font-semibold">{rover.award}</p>
             <p className="mt-4 max-w-prose text-muted">{rover.summary}</p>
             <p className="mt-4 max-w-prose text-muted">
               The map shows the slope of the test terrain. Anything red is steeper than 20° and off limits for the route.

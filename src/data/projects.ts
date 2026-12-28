@@ -18,6 +18,8 @@ export interface Project {
     overview: string;
     parts: { title: string; text: string }[];
     result?: string;
+    /** Independent confirmation of the result. */
+    source?: { label: string; href: string };
   };
 }
 
@@ -28,8 +30,9 @@ export const projectsData: Project[] = [
     year: "2025 to now",
     featured: true,
     summary:
-      "More than 30 students are building a modular rover for the European Rover Challenge. I lead the team's AI and software: planning a route, following it, and recognising objects on the way.",
+      "More than 70 students built ETH's first autonomous rover for the European Rover Challenge. I lead the team's AI and software: planning a route, following it, and recognising objects on the way.",
     role: "Team lead, AI and software architecture",
+    award: "Best autonomous navigation, European Rover Challenge 2026",
     stack: ["ROS 2 Jazzy", "Gazebo Harmonic", "Python", "C++", "NumPy", "Computer vision"],
     link: "https://github.com/MrxYacinex/navigation_and_controls",
     content: {
@@ -53,7 +56,11 @@ export const projectsData: Project[] = [
           text: "The rover also exists as a four-wheel skid-steer model with lidar in Gazebo, 72 by 52 by 30 cm. Every change to the navigation code can be driven there first.",
         },
       ],
-      result: "The rover plans and follows a full route in simulation, and object detection reaches more than 85% accuracy.",
+      result: "At its first European Rover Challenge, in September 2026, CRATER scored highest of all 25 teams in autonomous navigation and finished 12th overall. Object detection reaches more than 85% accuracy.",
+      source: {
+        label: "ETH Zürich on the result (in German)",
+        href: "https://ee.ethz.ch/de/news-und-veranstaltungen/d-itet-news-channel/2026/09/starkes-debut-von-crater-an-der-european-rover-challenge.html",
+      },
     },
   },
   {
