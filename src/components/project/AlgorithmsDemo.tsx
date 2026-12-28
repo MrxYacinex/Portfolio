@@ -11,12 +11,12 @@ const logFactorial = (n: number) => {
 
 // Each curve returns log10(steps), so that 100! still fits on the chart.
 const curves = [
-  { name: "log n", example: "Binary search", color: "#3f7a66", f: (n: number) => Math.log10(Math.max(1, Math.log2(n))) },
-  { name: "n", example: "Linear search", color: "#2a5fa3", f: (n: number) => Math.log10(n) },
-  { name: "n log n", example: "Merge sort", color: "#6a4fa0", f: (n: number) => Math.log10(Math.max(1, n * Math.log2(n))) },
-  { name: "n²", example: "Bubble sort", color: "#a8660a", f: (n: number) => 2 * Math.log10(n) },
-  { name: "2ⁿ", example: "Trying every subset", color: "#c1172f", f: (n: number) => n * Math.log10(2) },
-  { name: "n!", example: "Trying every order", color: "#1b2b40", f: logFactorial },
+  { name: "log n", example: "Binary search", color: "#5b7f95", f: (n: number) => Math.log10(Math.max(1, Math.log2(n))) },
+  { name: "n", example: "Linear search", color: "#2f5673", f: (n: number) => Math.log10(n) },
+  { name: "n log n", example: "Merge sort", color: "#7d848e", f: (n: number) => Math.log10(Math.max(1, n * Math.log2(n))) },
+  { name: "n²", example: "Bubble sort", color: "#c98a3c", f: (n: number) => 2 * Math.log10(n) },
+  { name: "2ⁿ", example: "Trying every subset", color: "#b0410f", f: (n: number) => n * Math.log10(2) },
+  { name: "n!", example: "Trying every order", color: "#16181c", f: logFactorial },
 ];
 const TOP = 18;
 const X = (n: number) => 46 + ((n - 1) / 99) * 640;
@@ -54,23 +54,23 @@ const Growth = () => {
           <svg viewBox="0 0 700 330" className="w-full" role="img" aria-label="Number of steps for growing input, on a logarithmic scale">
             {[0, 6, 12, 18].map((v) => (
               <g key={v}>
-                <path d={`M46 ${Y(v)}H686`} stroke="#cbd4d6" />
-                <text x="38" y={Y(v) + 5} textAnchor="end" fontSize="14" fill="#52627a">{v ? <>10<tspan dy="-5" fontSize="10">{v}</tspan></> : 1}</text>
+                <path d={`M46 ${Y(v)}H686`} stroke="#d3d6da" />
+                <text x="38" y={Y(v) + 5} textAnchor="end" fontSize="14" fill="#575c65">{v ? <>10<tspan dy="-5" fontSize="10">{v}</tspan></> : 1}</text>
               </g>
             ))}
-            {[1, 25, 50, 75, 100].map((v) => <text key={v} x={X(v)} y="324" textAnchor="middle" fontSize="14" fill="#52627a">{v}</text>)}
+            {[1, 25, 50, 75, 100].map((v) => <text key={v} x={X(v)} y="324" textAnchor="middle" fontSize="14" fill="#575c65">{v}</text>)}
             <clipPath id="plot"><rect x="46" y="18" width="642" height="284" /></clipPath>
             <g clipPath="url(#plot)" fill="none" strokeWidth="3" strokeLinejoin="round">
               {curves.map((c) => (
                 <path key={c.name} stroke={c.color} d={Array.from({ length: 100 }, (_, i) => `${i ? "L" : "M"}${X(i + 1).toFixed(1)} ${Y(c.f(i + 1)).toFixed(1)}`).join("")} />
               ))}
             </g>
-            <path d={`M${X(n)} 18V300`} stroke="#1b2b40" strokeWidth="1.5" strokeDasharray="4 4" />
+            <path d={`M${X(n)} 18V300`} stroke="#16181c" strokeWidth="1.5" strokeDasharray="4 4" />
             {curves.map((c) => c.f(n) <= TOP && <circle key={c.name} cx={X(n)} cy={Y(c.f(n))} r="5.5" fill={c.color} stroke="#fff" strokeWidth="2" />)}
           </svg>
           <label className="mt-4 flex items-center gap-4 font-medium">
             <span className="w-32 shrink-0 tabular-nums">Input size: {n}</span>
-            <input type="range" min={1} max={100} value={n} onChange={(e) => setN(+e.target.value)} className="h-8 w-full accent-route" />
+            <input type="range" min={1} max={100} value={n} onChange={(e) => setN(+e.target.value)} className="h-8 w-full accent-rust" />
           </label>
         </div>
         <table className="w-full text-left">
@@ -122,11 +122,11 @@ const CodeDialog = ({ algorithm, onClose }: { algorithm: AlgorithmData; onClose:
       <div className="p-5 sm:p-8">
         <h3 id="code-title" className="text-2xl font-semibold">{algorithm.name}</h3>
         <p className="mt-2 text-muted">{algorithm.description}. Running time {algorithm.complexity}.</p>
-        <pre tabIndex={0} className="code mt-5 max-h-[55vh] overflow-auto bg-sage/60 p-4 text-sm leading-relaxed">
+        <pre tabIndex={0} className="code mt-5 max-h-[55vh] overflow-auto bg-stone/60 p-4 text-sm leading-relaxed">
           <code dangerouslySetInnerHTML={{ __html: Prism.highlight(algorithm.code, Prism.languages.java, "java") }} />
         </pre>
         <div className="mt-5 flex gap-3">
-          <button type="button" onClick={copy} className="btn-sign">{copied ? "Copied" : "Copy code"}</button>
+          <button type="button" onClick={copy} className="btn-main">{copied ? "Copied" : "Copy code"}</button>
           <button type="button" onClick={() => ref.current?.close()} className="btn-line">Close</button>
         </div>
       </div>

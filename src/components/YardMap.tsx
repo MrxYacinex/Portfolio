@@ -12,7 +12,7 @@ const paintBlocked = (canvas: HTMLCanvasElement | null) => {
   for (let i = 0; i < free.length; i++) {
     if (free[i]) continue;
     const o = ((height - 1 - Math.floor(i / width)) * width + (i % width)) * 4;
-    img.data.set([148, 16, 31, 165], o);
+    img.data.set([14, 16, 22, 175], o);
   }
   ctx.putImageData(img, 0, 0);
 };
@@ -83,11 +83,11 @@ const YardMap = ({ eager = false }: { eager?: boolean }) => {
         )}
         <svg viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
           <g fill="none" strokeLinejoin="round" strokeLinecap="round">
-            <path ref={casing} d={d} stroke="#fff" strokeWidth="5" />
-            <path ref={line} d={d} stroke="#c1172f" strokeWidth="2.6" />
+            <path ref={casing} d={d} stroke="#16181c" strokeOpacity="0.55" strokeWidth="5" />
+            <path ref={line} d={d} stroke="#fff" strokeWidth="2.4" />
           </g>
           <g ref={rover} transform={`translate(${base[0]} ${height - base[1]})`}>
-            <circle r="5" fill="#1b2b40" stroke="#fff" strokeWidth="1.6" />
+            <circle r="5" fill="#16181c" stroke="#fff" strokeWidth="1.6" />
           </g>
         </svg>
         <span className="pointer-events-none absolute translate-x-3 translate-y-1 rounded-sm bg-ink px-1.5 text-xs font-semibold leading-5 text-paper sm:text-sm sm:leading-6" style={pos(base)}>
@@ -107,8 +107,8 @@ const YardMap = ({ eager = false }: { eager?: boolean }) => {
               style={pos(w)}
             >
               <span
-                className={`grid place-items-center rounded-full border-2 border-ink font-bold leading-none transition-[width,height] ${
-                  on ? `h-6 w-6 text-xs sm:h-8 sm:w-8 sm:text-sm ${stop >= 0 ? "bg-sign" : "bg-route text-paper"}` : "h-4 w-4 bg-paper group-hover:h-6 group-hover:w-6 sm:h-5 sm:w-5"
+                className={`grid place-items-center rounded-full border-2 font-bold leading-none transition-[width,height] ${
+                  on ? `h-6 w-6 text-xs sm:h-8 sm:w-8 sm:text-sm ${stop >= 0 ? "border-ink bg-white text-ink" : "border-white bg-ink text-white"}` : "h-4 w-4 border-white bg-ink/40 group-hover:h-6 group-hover:w-6 sm:h-5 sm:w-5"
                 }`}
               >
                 {stop >= 0 ? stop + 1 : on ? "×" : ""}
@@ -121,13 +121,13 @@ const YardMap = ({ eager = false }: { eager?: boolean }) => {
         <p className="max-w-[30rem] text-muted">
           <strong className="font-semibold text-ink" aria-live="polite">
             {tour.order.length ? `Shortest round trip: ${tour.metres.toFixed(1)} m.` : "The rover stays at its base."}
-            {cutOff === 1 && " No safe way to the red stop: the slopes around it are too steep."}
-            {cutOff > 1 && " No safe way to the red stops: the slopes around them are too steep."}
+            {cutOff === 1 && " No safe way to the crossed stop: the slopes around it are too steep."}
+            {cutOff > 1 && " No safe way to the crossed stops: the slopes around them are too steep."}
           </strong>{" "}
-          Tap a circle to add or remove a stop. My rover team's route planner runs here in your browser, on a real scan of a Mars Yard.
+          Select a circle to add or remove a stop. This is the team's planning method, running in your browser on a scan of a Mars Yard.
         </p>
         <label className="flex min-h-8 cursor-pointer items-center gap-2.5 font-medium">
-          <input type="checkbox" checked={showBlocked} onChange={(e) => setShowBlocked(e.target.checked)} className="h-5 w-5 accent-route" />
+          <input type="checkbox" checked={showBlocked} onChange={(e) => setShowBlocked(e.target.checked)} className="h-5 w-5 accent-rust" />
           Show ground that is too steep
         </label>
       </figcaption>

@@ -13,6 +13,8 @@ export interface Project {
   liveLink?: string;
   /** Shown large on the home page. */
   featured?: boolean;
+  /** What the picture in public/work/<slug>.webp shows. */
+  alt: string;
   /** Projects with content get their own page. */
   content?: {
     overview: string;
@@ -26,6 +28,7 @@ export interface Project {
 export const projectsData: Project[] = [
   {
     slug: "crater-rover",
+    alt: "The scanned Mars Yard from above with the rover's planned round trip drawn on the ground",
     title: "CRATER, ETH's autonomous rover",
     year: "2025 to now",
     featured: true,
@@ -64,51 +67,17 @@ export const projectsData: Project[] = [
     },
   },
   {
-    slug: "numcs-quest",
-    title: "NumCS Quest",
-    year: "2026",
-    featured: true,
-    summary:
-      "A study game for ETH's course Numerical Methods for Computer Science. You write real Python in the browser, and every solution is tested as you play.",
-    role: "Design and development",
-    stack: ["Python", "Pyodide", "WebAssembly", "NumPy", "SciPy", "SymPy", "Cloudflare D1"],
-    liveLink: "/numcs-quest/index.html",
-    content: {
-      overview:
-        "NumCS Quest turns the Numerical Methods course at ETH Zürich into a pixel-art game. Eleven worlds follow the lecture script, from rounding errors and interpolation to splines and quadrature. Quiz rooms train for the Moodle part of the exam. Code rooms work like CodeExpert: write Python, run it, and hidden tests grade the solution.",
-      parts: [
-        {
-          title: "Scientific Python without a server",
-          text: "Pyodide, a version of Python compiled to WebAssembly, runs in a background worker. SciPy and SymPy load only when a task needs them, and endless loops are stopped by a timeout.",
-        },
-        {
-          title: "Feedback that helps beginners",
-          text: "Each task has hidden tests. Common Python errors are explained in plain words, and plots appear next to the code as they do in CodeExpert.",
-        },
-        {
-          title: "Keeping 439 questions and tasks correct",
-          text: "The build runs every quiz output and every reference solution in the same in-browser Python that players use. Empty templates must fail and solutions must pass.",
-        },
-        {
-          title: "A game, not a worksheet",
-          text: "In boss fights every passing test is a hit. There are badges, streaks, a timed mock exam, and music generated in the browser.",
-        },
-      ],
-      result: "11 worlds, 366 quiz questions, 73 graded coding tasks, 11 boss fights and a mock exam, in German and English.",
-    },
-  },
-  {
     slug: "bubbe-ai",
+    alt: "A dark globe with raised dots for land and arcs linking places to one point",
     title: "Bubbe.Ai",
     year: "2025",
     featured: true,
     summary:
-      "A system of cooperating AI agents that reads world news, estimates geopolitical risk and proposes how a company could respond. We built it at a hackathon and won against more than 50 teams.",
-    award: "1st place, JiVS Hackathon 2025",
+      "A system of cooperating AI agents that reads world news, estimates geopolitical risk and proposes how a company could respond. Built at the JiVS Hackathon 2025.",
     stack: ["Python", "Multi-agent AI", "NLP", "Time-series forecasting"],
     content: {
       overview:
-        "Companies feel political events in their supply chains long before they show up in a report. Bubbe.Ai watches news, reports and social media, estimates which events are becoming a risk, and suggests what to do about them. We built it at the JiVS Hackathon 2025.",
+        "Companies feel political events in their supply chains long before they show up in a report. Bubbe.Ai watches news, reports and social media, estimates which events are becoming a risk, and suggests what to do about them.",
       parts: [
         {
           title: "One agent per kind of risk",
@@ -123,11 +92,12 @@ export const projectsData: Project[] = [
           text: "For each predicted risk the system drafts mitigation strategies, so the output is a recommendation and not only a score.",
         },
       ],
-      result: "More than 70% prediction accuracy, above the SAP baseline used for comparison, and 1st place among more than 50 teams.",
+      result: "More than 70% prediction accuracy, above the SAP baseline used for comparison.",
     },
   },
   {
     slug: "triple-pendulum",
+    alt: "A cart on a rail balancing three linked rods upright",
     title: "Balancing a triple pendulum",
     year: "2026",
     featured: true,
@@ -155,7 +125,17 @@ export const projectsData: Project[] = [
     },
   },
   {
+    slug: "crater-simulation",
+    alt: "The simulated rover with rings of lidar range around it",
+    title: "Rover simulation",
+    year: "2026",
+    summary: "The CRATER rover as a drivable four-wheel model with lidar in Gazebo.",
+    stack: ["ROS 2", "Gazebo", "Python"],
+    link: "https://github.com/MrxYacinex/crater_sim_gazebo",
+  },
+  {
     slug: "eth-algorithms",
+    alt: "A row of bars, sorted on the left, with one bar being moved into place",
     title: "Algorithms and data structures",
     year: "2026",
     summary: "The algorithms from ETH's first-year course in short, readable Java, with an explanation and running time for each.",
@@ -169,6 +149,7 @@ export const projectsData: Project[] = [
   },
   {
     slug: "system-programming",
+    alt: "Four tracks with blocks showing which process runs when",
     title: "Process scheduler in C",
     year: "2025",
     summary: "Six CPU scheduling strategies written in C for the systems programming course at TU Berlin.",
@@ -181,43 +162,55 @@ export const projectsData: Project[] = [
     },
   },
   {
-    slug: "crater-simulation",
-    title: "Rover simulation",
+    slug: "numcs-quest",
+    alt: "A curved surface with a path of steps running across it",
+    title: "NumCS Quest",
     year: "2026",
-    summary: "The CRATER rover as a drivable four-wheel model with lidar in Gazebo.",
-    stack: ["ROS 2", "Gazebo", "Python"],
-    link: "https://github.com/MrxYacinex/crater_sim_gazebo",
+    summary:
+      "A study game for ETH's course Numerical Methods for Computer Science. You write real Python in the browser, and every solution is tested as you play.",
+    role: "Design and development",
+    stack: ["Python", "Pyodide", "WebAssembly", "NumPy", "SciPy", "SymPy", "Cloudflare D1"],
+    liveLink: "/numcs-quest/index.html",
+    content: {
+      overview:
+        "NumCS Quest turns the Numerical Methods course at ETH Zürich into a game. Eleven worlds follow the lecture script, from rounding errors and interpolation to splines and quadrature. Quiz rooms train for the Moodle part of the exam. Code rooms work like CodeExpert: write Python, run it, and hidden tests grade the solution.",
+      parts: [
+        {
+          title: "Scientific Python without a server",
+          text: "Pyodide, a version of Python compiled to WebAssembly, runs in a background worker. SciPy and SymPy load only when a task needs them, and endless loops are stopped by a timeout.",
+        },
+        {
+          title: "Feedback that helps beginners",
+          text: "Each task has hidden tests. Common Python errors are explained in plain words, and plots appear next to the code as they do in CodeExpert.",
+        },
+        {
+          title: "Keeping 439 questions and tasks correct",
+          text: "The build runs every quiz output and every reference solution in the same in-browser Python that players use. Empty templates must fail and solutions must pass.",
+        },
+        {
+          title: "A game, not a worksheet",
+          text: "In boss fights every passing test is a hit. There are badges, streaks, a timed mock exam, and music generated in the browser.",
+        },
+      ],
+      result: "11 worlds, 366 quiz questions, 73 graded coding tasks, 11 boss fights and a mock exam, in German and English.",
+    },
   },
   {
     slug: "emol-learning",
+    alt: "A camera with a large lens",
     title: "EMOL",
     year: "2025",
     summary: "A learning platform that reads facial expressions and adapts the lesson. Built together with Marc Prante.",
-    stack: ["Next.js", "TypeScript", "Gemini"],
+    stack: ["Next.js", "TypeScript", "Python", "Gemini"],
     link: "https://github.com/MrxYacinex/emol_marc",
   },
   {
     slug: "ai-game-bot",
+    alt: "Pieces on a board, each marked with a detection box",
     title: "AI game bot",
     year: "2025",
     summary: "Recognises the units on screen in a mobile strategy game with a self-trained YOLO model and plays cards by itself.",
     stack: ["Python", "YOLOv8", "OpenCV"],
-  },
-  {
-    slug: "voter-app",
-    title: "Voter",
-    year: "2025",
-    summary: "App prototype that asks for your opinions and shows which party or candidate fits best, inspired by Wahl-O-Mat.",
-    stack: ["React Native", "Expo", "TypeScript"],
-    link: "https://github.com/MrxYacinex/Voter",
-  },
-  {
-    slug: "real-estate",
-    title: "RealEstate",
-    year: "2025",
-    summary: "Mobile app for browsing, filtering and saving properties, with sign-in.",
-    stack: ["React Native", "Expo", "Appwrite"],
-    link: "https://github.com/MrxYacinex/RealEstate",
   },
 ];
 

@@ -9,9 +9,9 @@ const NotFound = ({ title = "There's no page here", text = "The address may be m
       <div>
         <h1 className="text-4xl font-semibold leading-[1.08] sm:text-5xl">{title}</h1>
         <p className="mt-5 max-w-prose text-lg text-muted">{text}</p>
-        <Link to="/#work" className="btn-sign mt-8">Show all projects</Link>
+        <Link to="/#work" className="btn-main mt-8">Show all projects</Link>
       </div>
-      <img src="/yard/relief-s.webp" width={1080} height={740} alt="" className="h-auto w-full" />
+      <img src="/work/crater-rover-s.webp" width={1000} height={562} alt="" className="h-auto w-full" />
     </main>
     <Footer />
   </>

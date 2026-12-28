@@ -25,10 +25,10 @@ describe("pages", () => {
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
   });
 
-  it("says so when a waypoint can't be reached safely", () => {
-    open("/");
-    fireEvent.click(screen.getByRole("button", { name: "Waypoint 8" }));
-    expect(screen.getByText(/No safe way to the red stop/)).toBeInTheDocument();
+  it("says so when a waypoint can't be reached safely", async () => {
+    open("/projects/crater-rover");
+    fireEvent.click(await screen.findByRole("button", { name: "Waypoint 8" }));
+    expect(screen.getByText(/No safe way to the crossed stop/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Waypoint 8, no safe route" })).toHaveAttribute("aria-pressed", "true");
   });
 

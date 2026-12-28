@@ -33,28 +33,51 @@ const ProjectDetail = () => {
   }
 
   const { content } = project;
+  const wide = project.slug === "crater-rover";
   const Demo = demos[project.slug];
   const next = pages[(index + 1) % pages.length];
-  const facts = [
+  const details = [
     ["Role", project.role],
     ["Award", project.award],
     ["Year", project.year],
     ["Built with", project.stack.join(", ")],
   ].filter(([, v]) => v);
 
+  const facts = (
+    <dl className={`border-t-2 border-ink pt-5 ${wide ? "space-y-4 lg:self-end" : "mt-12 grid gap-x-14 gap-y-4 sm:grid-cols-[auto_1fr]"}`}>
+      {details.map(([k, v]) => (
+        <div key={k}>
+          <dt className="font-semibold">{k}</dt>
+          <dd className="text-muted">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const picture = (
+    <img
+      src={`/work/${project.slug}.webp`}
+      srcSet={`/work/${project.slug}-s.webp ${wide ? 1000 : 640}w, /work/${project.slug}.webp ${wide ? 2000 : 1280}w`}
+      sizes={wide ? "(min-width: 84rem) 78rem, 100vw" : "(min-width: 1024px) 50vw, 100vw"}
+      width={wide ? 2000 : 1280}
+      height={wide ? 1125 : 960}
+      alt={project.alt}
+      className={`w-full bg-ink object-cover ${wide ? "mt-14 aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"}`}
+    />
+  );
+
   return (
     <>
       <Header />
       <main id="main" className="page pb-24 pt-6 md:pt-12">
         <Link to="/#work" className="link font-medium">All projects</Link>
-        <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[8fr_4fr]">
+        <div className={`mt-8 grid gap-x-14 gap-y-10 ${wide ? "lg:grid-cols-[8fr_4fr]" : "lg:grid-cols-2"}`}>
           <div>
             <h1 className="max-w-[20ch] text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">{project.title}</h1>
             <p className="mt-6 max-w-prose text-lg text-muted sm:text-xl sm:leading-relaxed">{project.summary}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {project.liveLink && (
                 <>
-                  <a href="/numcs-quest/en.html" className="btn-sign">Play in English</a>
+                  <a href="/numcs-quest/en.html" className="btn-main">Play in English</a>
                   <a href={project.liveLink} className="btn-line">Auf Deutsch spielen</a>
                 </>
               )}
@@ -63,26 +86,20 @@ const ProjectDetail = () => {
               )}
             </div>
           </div>
-          <dl className="space-y-4 border-t-2 border-ink pt-5 lg:self-end">
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt className="font-semibold">{k}</dt>
-                <dd className="text-muted">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          {wide ? facts : picture}
         </div>
 
-        {project.slug === "numcs-quest" && (
-          <img src="/numcs-quest/preview.webp" width={1920} height={1200} alt="NumCS Quest home screen with the map of eleven worlds" className="mt-14 h-auto w-full rounded-md" />
-        )}
-        {project.slug === "crater-rover" && Demo && (
-          <div className="mx-auto mt-14 max-w-5xl"><Suspense fallback={null}><Demo /></Suspense></div>
-        )}
+        {wide ? picture : facts}
 
         <p className="mt-16 max-w-[44rem] text-lg leading-relaxed">{content!.overview}</p>
+        {wide && Demo && (
+          <section className="mt-20">
+            <h2 className="h-section">Plan a route yourself</h2>
+            <div className="mt-8 max-w-5xl"><Suspense fallback={null}><Demo /></Suspense></div>
+          </section>
+        )}
         {content!.parts.length > 0 && (
-          <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
+          <div className="mt-16 grid gap-x-14 gap-y-10 md:grid-cols-2">
             {content!.parts.map((part) => (
               <section key={part.title}>
                 <h2 className="text-xl font-semibold leading-snug sm:text-2xl">{part.title}</h2>
@@ -91,14 +108,17 @@ const ProjectDetail = () => {
             ))}
           </div>
         )}
-        {project.slug === "crater-rover" && (
-          <figure className="mx-auto mt-16 max-w-5xl">
+        {project.slug === "numcs-quest" && (
+          <img src="/numcs-quest/preview-960.webp" width={960} height={600} loading="lazy" alt="NumCS Quest home screen with the map of eleven worlds" className="mt-16 h-auto w-full max-w-3xl" />
+        )}
+        {wide && (
+          <figure className="mt-16 max-w-5xl">
             <img src="/yard/slope.webp" width={1440} height={987} loading="lazy" alt="Slope map of the same terrain" className="h-auto w-full" />
-            <figcaption className="mt-3 text-[0.9375rem] text-muted">Slope of the same terrain. Red is steeper than the 20° limit.</figcaption>
+            <figcaption className="mt-3 text-[0.9375rem] text-muted">Slope of the same terrain. Orange is steeper than the 20° limit.</figcaption>
           </figure>
         )}
         {content!.result && (
-          <section className="mt-16 bg-sage p-6 sm:p-10">
+          <section className="mt-16 bg-stone p-6 sm:p-10">
             <h2 className="text-xl font-semibold sm:text-2xl">Result</h2>
             <p className="mt-3 max-w-[44rem] text-lg">{content!.result}</p>
             {content!.source && (
@@ -108,11 +128,13 @@ const ProjectDetail = () => {
             )}
           </section>
         )}
-        {project.slug !== "crater-rover" && Demo && (
-          <div className={project.slug === "triple-pendulum" ? "mt-16 max-w-xl" : "mt-16"}>
+        {!wide && Demo && (
+          <div className={project.slug === "triple-pendulum" ? "mt-16 max-w-4xl" : "mt-16"}>
             <Suspense fallback={null}><Demo /></Suspense>
             {project.slug === "triple-pendulum" && (
-              <p className="mt-3 text-[0.9375rem] text-muted">The easy version: three rods hanging down, using the simplified model from the repository.</p>
+              <p className="mt-3 max-w-prose text-[0.9375rem] text-muted">
+                This is the repository's full nonlinear model with the reference controller from classical control theory, without sensor noise or motor delay. The neural network is trained for the same job under harder conditions.
+              </p>
             )}
           </div>
         )}

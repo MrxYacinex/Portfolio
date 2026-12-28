@@ -3,17 +3,17 @@ import type { Config } from "tailwindcss";
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
-    // Colours come from the Mars Yard map: paper, slope shadow, low ground, planned route, waypoint signs.
+    // Colours come from the Blender renders: graphite, bone, steel, and the rust of the Mars Yard.
     colors: {
       transparent: "transparent",
       current: "currentColor",
-      paper: "#ffffff",
-      ink: "#1b2b40",
-      muted: "#52627a",
-      rule: "#cbd4d6",
-      sage: { DEFAULT: "#e6ede3", deep: "#c3d3c4" },
-      route: { DEFAULT: "#c1172f", dark: "#94101f" },
-      sign: { DEFAULT: "#ffd32a", dark: "#f0bf00" },
+      white: "#ffffff",
+      paper: "#f4f5f6",
+      ink: "#16181c",
+      muted: "#575c65",
+      rule: "#d3d6da",
+      stone: { DEFAULT: "#e6e8eb", deep: "#c6cad0" },
+      rust: { DEFAULT: "#b0410f", dark: "#8a300a", light: "#f08a55" },
     },
     extend: {
       fontFamily: { sans: ['"Commissioner Variable"', "system-ui", "sans-serif"] },

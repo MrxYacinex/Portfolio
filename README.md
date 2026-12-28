@@ -30,10 +30,11 @@ npx wrangler pages dev dist --d1 NQ_DB
 | `src/data/profile.ts` | Education, roles, awards, skills, contact links |
 | `src/data/projects.ts` | Texts and links of all projects |
 | `src/pages`, `src/components` | The website (React, TypeScript, Tailwind) |
-| `src/components/YardMap.tsx`, `src/lib/planner.ts` | The map on the home page and its route planner, a port of [navigation_and_controls](https://github.com/MrxYacinex/navigation_and_controls) |
+| `src/components/YardMap.tsx`, `src/lib/planner.ts` | The map on the CRATER page and its route planner, a port of [navigation_and_controls](https://github.com/MrxYacinex/navigation_and_controls) |
 | `src/data/yard.json`, `public/yard` | Terrain grid, waypoints and rendered maps from that repository's Mars Yard scan |
 | `src/components/project` | Interactive demos on the project pages, loaded on demand |
 | `public/numcs-quest` | The game: `index.html` (German) and `en.html` (English), with Python running in the browser through Pyodide |
+| `public/hero`, `public/work` | Blender renders: the film and stills at the top of the home page, and one picture per project (`<slug>.webp`, `<slug>-s.webp`) |
 | `functions/api/nq` | Accounts and progress sync for the game (Cloudflare Pages Function) |
 | `src/test` | Tests |
 

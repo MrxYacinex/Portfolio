@@ -24,7 +24,7 @@
 
   p { text-wrap: pretty; }
 
-  ::selection { background: #ffd32a; color: #1b2b40; }
+  ::selection { background: #b0410f; color: #ffffff; }
 
   :focus-visible {
     outline: 3px solid currentColor;
@@ -43,18 +43,18 @@
   .h-section { @apply text-3xl font-semibold leading-tight sm:text-4xl; }
 
   .link {
-    @apply underline decoration-route decoration-2 underline-offset-4 transition-colors hover:text-route;
+    @apply underline decoration-rust decoration-2 underline-offset-4 transition-colors hover:text-rust;
   }
 
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-5 py-2.5 font-semibold transition-colors;
   }
-  .btn-sign { @apply btn bg-sign text-ink hover:bg-sign-dark; }
-  .btn-line { @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-paper; }
+  .btn-main { @apply btn bg-rust text-white hover:bg-rust-dark; }
+  .btn-line { @apply btn border border-current hover:bg-ink hover:text-paper; }
 }
 
 /* Java listings on the algorithms page */
-.code .token.comment { color: #66758a; }
-.code .token.keyword { color: #94101f; font-weight: 600; }
-.code .token.number, .code .token.string, .code .token.boolean { color: #1f6350; }
-.code .token.class-name, .code .token.function { color: #23508a; }
+.code .token.comment { color: #626873; }
+.code .token.keyword { color: #8a300a; font-weight: 600; }
+.code .token.number, .code .token.string, .code .token.boolean { color: #2f5673; }
+.code .token.class-name, .code .token.function { color: #3b4149; }

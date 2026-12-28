@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { averageWait, jobs, schedule, strategies, type Strategy } from "@/lib/scheduler";
 
-const fill: Record<string, string> = { A: "bg-ink text-paper", B: "bg-sign text-ink", C: "bg-sage-deep text-ink", D: "bg-route text-paper" };
+const fill: Record<string, string> = { A: "bg-ink text-paper", B: "bg-rust text-paper", C: "bg-stone-deep text-ink", D: "bg-muted text-paper" };
 
 const SchedulerDemo = () => {
   const [strategy, setStrategy] = useState<Strategy>("RR");
@@ -19,7 +19,7 @@ const SchedulerDemo = () => {
         {(Object.keys(strategies) as Strategy[]).map((s) => (
           <label key={s} className="cursor-pointer">
             <input type="radio" name="strategy" className="peer sr-only" checked={s === strategy} onChange={() => setStrategy(s)} />
-            <span className="inline-flex min-h-11 items-center rounded border-2 border-rule px-4 font-medium hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-route">
+            <span className="inline-flex min-h-11 items-center rounded border-2 border-rule px-4 font-medium hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rust">
               {strategies[s].name}
             </span>
           </label>
@@ -35,7 +35,7 @@ const SchedulerDemo = () => {
             {line.map((n, t) => {
               const end = line.lastIndexOf(j.name);
               const waiting = t >= j.arrival && t < end && n !== j.name;
-              return <span key={t} className={`h-10 sm:h-12 ${n === j.name ? fill[j.name] : waiting ? "border-y-2 border-dashed border-rule" : "bg-sage/50"}`} />;
+              return <span key={t} className={`h-10 sm:h-12 ${n === j.name ? fill[j.name] : waiting ? "border-y-2 border-dashed border-rule" : "bg-stone/50"}`} />;
             })}
           </div>
         ))}

@@ -21,7 +21,6 @@ export const profile = {
   ],
   awards: [
     { title: "Best autonomous navigation, European Rover Challenge 2026", text: "With CRATER, among 25 teams at its first entry" },
-    { title: "1st place, JiVS Hackathon 2025", text: "For Bubbe.Ai, among more than 50 teams" },
     { title: "Championing Sustainability award", text: "Berlin Senate, $20,000" },
   ],
   skills: [

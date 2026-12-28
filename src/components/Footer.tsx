@@ -10,13 +10,13 @@ const Footer = () => (
         </p>
       </div>
       <div className="md:justify-self-end">
-        <a href={`mailto:${profile.email}`} className="btn-sign text-lg">
+        <a href={`mailto:${profile.email}`} className="btn-main max-w-full break-all text-lg">
           {profile.email}
         </a>
         <ul className="mt-6 flex gap-7">
           {profile.links.map((l) => (
             <li key={l.label}>
-              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-medium underline decoration-sign decoration-2 underline-offset-4 hover:text-sign">
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-medium underline decoration-rust-light decoration-2 underline-offset-4 hover:text-rust-light">
                 {l.label}
               </a>
             </li>
