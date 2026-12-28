@@ -1,80 +1,57 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { Github, Linkedin, Mail, Play } from "lucide-react";
-import { useSectionLink } from "@/hooks/use-section-link";
+import { useEffect, useRef, useState } from "react";
+import { profile } from "@/data/profile";
 
-const socials = [
-  { icon: Github, label: "GitHub", href: "https://github.com/MrxYacinex" },
-  { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/yacine-tadjine/" },
-];
+/** The film only loads on larger screens, and never for visitors who asked for less motion or less data. */
+const wantsFilm = () => {
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  return !saveData && !!window.matchMedia?.("(min-width: 768px) and (prefers-reduced-motion: no-preference)").matches;
+};
 
 const Hero = () => {
-  const reduce = useReducedMotion();
-  const go = useSectionLink();
-  // One load sequence for the whole page; nothing else animates on scroll.
-  const item = (i: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 14 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  const [film, setFilm] = useState(wantsFilm);
+  const video = useRef<HTMLVideoElement>(null);
+
+  // If the browser refuses to play it, show the finished picture instead of an empty landscape.
+  useEffect(() => {
+    video.current?.play?.()?.catch(() => setFilm(false));
+  }, []);
 
   return (
-    <section className="mx-auto max-w-5xl px-5 pb-20 pt-32 md:pb-28 md:pt-44">
-      <motion.h1
-        {...item(0)}
-        className="font-display text-[2.75rem] font-bold leading-[1.02] tracking-[-0.03em] sm:text-6xl md:text-7xl"
-      >
-        Yacine Tadjine
-      </motion.h1>
-
-      <motion.p {...item(1)} className="mt-6 max-w-[38rem] text-lg leading-relaxed text-muted-foreground md:text-xl">
-        I study computer science at{" "}
-        <a href="https://ethz.ch" target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-white/25 underline-offset-4 hover:decoration-white">
-          ETH Zürich
-        </a>{" "}
-        and build software that has to hold up outside the editor: autonomy for a planetary rover, a multi-agent AI that
-        won a hackathon, and a game that teaches numerical methods with real Python.
-      </motion.p>
-
-      <motion.div {...item(2)} className="mt-10 flex flex-wrap items-center gap-3">
-        <a
-          href="/numcs-quest/"
-          className="inline-flex items-center gap-2.5 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
+    <section className="relative isolate flex min-h-[40rem] flex-col overflow-hidden bg-ink text-white [height:min(100svh,60rem)]">
+      {film ? (
+        <video
+          ref={video}
+          poster="/hero/plate.webp"
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_100%]"
         >
-          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-          Play NumCS Quest
-        </a>
-        <a
-          href="/#work"
-          onClick={go("work")}
-          className="inline-flex items-center rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-white/40"
-        >
-          See my projects
-        </a>
-        <span className="ml-1 flex items-center gap-1">
-          {socials.map((s) => (
-            <a
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <s.icon className="h-5 w-5" aria-hidden="true" />
-            </a>
+          <source src="/hero/drive.webm" type="video/webm" />
+          <source src="/hero/drive.mp4" type="video/mp4" onError={() => setFilm(false)} />
+        </video>
+      ) : (
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/hero/rover-m.webp" width={1000} height={1720} />
+          <img src="/hero/rover.webp" width={2400} height={1350} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_100%]" />
+        </picture>
+      )}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-3/4 bg-[linear-gradient(to_bottom,rgb(22_24_28/.72),rgb(22_24_28/.55)_65%,transparent)]" />
+      <div className="page pt-28 sm:pt-32 [@media(min-height:50rem)]:lg:pt-36">
+        <h1 className="max-w-[17ch] text-[2.4rem] font-semibold leading-[1.04] sm:text-6xl lg:text-7xl">
+          I write the software that lets a rover find its own way.
+        </h1>
+        <p className="mt-6 max-w-[36rem] text-lg leading-relaxed">
+          I'm Yacine, a computer science student at ETH Zürich and navigation lead at CRATER, the team with the best autonomous navigation at the European Rover Challenge 2026.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href={`mailto:${profile.email}`} className="btn bg-white text-ink hover:bg-stone">Email me</a>
+          {profile.links.slice(0, 2).map((l) => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="btn-line hover:border-white hover:bg-white hover:text-ink">{l.label}</a>
           ))}
-          <a
-            href="mailto:ytadjine@ethz.ch"
-            aria-label="Email"
-            className="grid h-11 w-11 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Mail className="h-5 w-5" aria-hidden="true" />
-          </a>
-        </span>
-      </motion.div>
+        </div>
+      </div>
     </section>
   );
 };
