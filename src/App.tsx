@@ -7,7 +7,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 const App = () => (
   <BrowserRouter>
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+    <Suspense fallback={<div className="min-h-screen" />}>
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/projects/:slug" element={<ProjectDetail />} />

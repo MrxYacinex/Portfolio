@@ -4,7 +4,6 @@ export interface AlgorithmData {
     complexity: string;
     description: string;
     code: string;
-    visualizationType?: "sorting" | "graph" | "search" | "tree" | "array" | "none";
 }
 
 export const algorithmDataMap: Record<string, AlgorithmData> = {
@@ -22,7 +21,6 @@ export const algorithmDataMap: Record<string, AlgorithmData> = {
     }
     return -1;
 }`,
-        visualizationType: "search"
     },
     "Merge Sort": {
         name: "Merge Sort",
@@ -48,7 +46,6 @@ private static void merge(int[] arr, int left, int mid, int right) {
     while (j <= right) temp[k++] = arr[j++];
     System.arraycopy(temp, 0, arr, left, temp.length);
 }`,
-        visualizationType: "sorting"
     },
     "Quick Sort": {
         name: "Quick Sort",
@@ -74,7 +71,6 @@ private static int partition(int[] arr, int low, int high) {
     swap(arr, i + 1, high);
     return i + 1;
 }`,
-        visualizationType: "sorting"
     },
     "BFS": {
         name: "BFS",
@@ -98,7 +94,6 @@ private static int partition(int[] arr, int low, int high) {
         }
     }
 }`,
-        visualizationType: "graph"
     },
     "DFS": {
         name: "DFS",
@@ -114,7 +109,6 @@ private static int partition(int[] arr, int low, int high) {
         }
     }
 }`,
-        visualizationType: "graph"
     },
     "Dijkstra": {
         name: "Dijkstra",
@@ -143,7 +137,6 @@ private static int partition(int[] arr, int low, int high) {
     }
     return dist;
 }`,
-        visualizationType: "graph"
     },
     "Fibonacci": {
         name: "Fibonacci",
@@ -160,7 +153,6 @@ private static int partition(int[] arr, int low, int high) {
     }
     return dp[n];
 }`,
-        visualizationType: "array"
     },
     "Linear Search": {
         name: "Linear Search",
@@ -174,7 +166,6 @@ private static int partition(int[] arr, int low, int high) {
     }
     return -1;
 }`,
-        visualizationType: "search"
     },
     "Binary Search Tree": {
         name: "Binary Search Tree",
@@ -197,7 +188,6 @@ public TreeNode insert(TreeNode root, int val) {
     else root.right = insert(root.right, val);
     return root;
 }`,
-        visualizationType: "tree"
     },
     // Additional algorithms from repository
     "QuickSelect": {
@@ -215,7 +205,6 @@ private static int quickSelect(int[] arr, int left, int right, int k) {
     else if (k < pivotIndex) return quickSelect(arr, left, pivotIndex - 1, k);
     else return quickSelect(arr, pivotIndex + 1, right, k);
 }`,
-        visualizationType: "search"
     },
     "Heap Sort": {
         name: "Heap Sort",
@@ -243,7 +232,6 @@ private static void heapify(int[] arr, int n, int i) {
         heapify(arr, n, largest);
     }
 }`,
-        visualizationType: "sorting"
     },
     "Bellman-Ford": {
         name: "Bellman-Ford",
@@ -264,7 +252,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dist;
 }`,
-        visualizationType: "graph"
     },
     "Floyd-Warshall": {
         name: "Floyd-Warshall",
@@ -290,7 +277,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dist;
 }`,
-        visualizationType: "graph"
     },
     "LCS": {
         name: "LCS",
@@ -311,7 +297,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dp[m][n];
 }`,
-        visualizationType: "array"
     },
     "Edit Distance": {
         name: "Edit Distance",
@@ -338,7 +323,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dp[m][n];
 }`,
-        visualizationType: "array"
     },
     "Knapsack (0/1)": {
         name: "Knapsack (0/1)",
@@ -362,7 +346,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dp[n][W];
 }`,
-        visualizationType: "array"
     },
     "Min-Heap (PQ)": {
         name: "Min-Heap (PQ)",
@@ -403,7 +386,6 @@ private static void heapify(int[] arr, int n, int i) {
         }
     }
 }`,
-        visualizationType: "tree"
     },
     // Basics & Arithmetic
     "Karatsuba": {
@@ -428,7 +410,6 @@ private static void heapify(int[] arr, int n, int i) {
     
     return z0 * power * power + (z1 - z0 - z2) * power + z2;
 }`,
-        visualizationType: "none"
     },
     "Celebrity Problem": {
         name: "Celebrity Problem",
@@ -449,7 +430,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return candidate;
 }`,
-        visualizationType: "none"
     },
     "Pasture Break": {
         name: "Pasture Break",
@@ -466,7 +446,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return count;
 }`,
-        visualizationType: "none"
     },
     // Search & Selection
     "Median of Medians": {
@@ -490,7 +469,6 @@ private static void heapify(int[] arr, int n, int i) {
     int pivot = medianOfMedians(medians, medians.length / 2);
     return quickSelect(arr, k, pivot);
 }`,
-        visualizationType: "search"
     },
     // Sorting Algorithms
     "Bubble Sort": {
@@ -507,7 +485,6 @@ private static void heapify(int[] arr, int n, int i) {
         }
     }
 }`,
-        visualizationType: "sorting"
     },
     "Insertion Sort": {
         name: "Insertion Sort",
@@ -524,7 +501,6 @@ private static void heapify(int[] arr, int n, int i) {
         arr[j + 1] = key;
     }
 }`,
-        visualizationType: "sorting"
     },
     "Selection Sort": {
         name: "Selection Sort",
@@ -541,7 +517,6 @@ private static void heapify(int[] arr, int n, int i) {
         swap(arr, i, minIdx);
     }
 }`,
-        visualizationType: "sorting"
     },
     "Bucket Sort": {
         name: "Bucket Sort",
@@ -568,7 +543,6 @@ private static void heapify(int[] arr, int n, int i) {
         }
     }
 }`,
-        visualizationType: "sorting"
     },
     // Graph Algorithms
     "Euler Tour": {
@@ -583,7 +557,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     path.add(u);
 }`,
-        visualizationType: "graph"
     },
     // Dynamic Programming
     "LIS": {
@@ -604,7 +577,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return Arrays.stream(dp).max().orElse(0);
 }`,
-        visualizationType: "array"
     },
     "Max Subarray": {
         name: "Max Subarray",
@@ -620,7 +592,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return maxSoFar;
 }`,
-        visualizationType: "array"
     },
     "Subset Sum": {
         name: "Subset Sum",
@@ -641,7 +612,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dp[nums.length][target];
 }`,
-        visualizationType: "array"
     },
     "Matrix Chain": {
         name: "Matrix Chain",
@@ -663,7 +633,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return dp[1][n];
 }`,
-        visualizationType: "array"
     },
     "Jump Game": {
         name: "Jump Game",
@@ -680,7 +649,6 @@ private static void heapify(int[] arr, int n, int i) {
     }
     return jumps;
 }`,
-        visualizationType: "array"
     },
     // Data Structures
     "Union Find": {
@@ -716,7 +684,6 @@ private static void heapify(int[] arr, int n, int i) {
         }
     }
 }`,
-        visualizationType: "tree"
     },
     "2-3 Tree": {
         name: "2-3 Tree",
@@ -737,7 +704,6 @@ public Node23 search(Node23 root, int key) {
     if (root.isLeaf) return null;
     return search(root.children[i], key);
 }`,
-        visualizationType: "tree"
     },
     "Stack": {
         name: "Stack",
@@ -767,7 +733,6 @@ public Node23 search(Node23 root, int key) {
         return arr[top];
     }
 }`,
-        visualizationType: "array"
     },
     "Queue": {
         name: "Queue",
@@ -799,6 +764,73 @@ public Node23 search(Node23 root, int key) {
         return x;
     }
 }`,
-        visualizationType: "array"
     }
 };
+
+export const algorithmGroups = [
+  {
+      name: "Basics & Arithmetic",
+      algorithms: [
+          { name: "Karatsuba", complexity: "O(n^1.585)", description: "Fast multiplication for large numbers" },
+          { name: "Celebrity Problem", complexity: "O(n)", description: "Finding a person known by everyone" },
+          { name: "Pasture Break", complexity: "O(d)", description: "Nearsighted Cow search" },
+      ]
+  },
+  {
+      name: "Search & Selection",
+      algorithms: [
+          { name: "Linear Search", complexity: "O(n)", description: "Simple iteration through elements" },
+          { name: "Binary Search", complexity: "O(log n)", description: "Divide & Conquer on sorted arrays" },
+          { name: "QuickSelect", complexity: "O(n)", description: "Find k-th smallest element" },
+          { name: "Median of Medians", complexity: "O(n)", description: "Deterministic pivot selection" },
+      ]
+  },
+  {
+      name: "Sorting",
+      algorithms: [
+          { name: "Bubble Sort", complexity: "O(n²)", description: "Simple swapping of adjacent elements" },
+          { name: "Insertion Sort", complexity: "O(n²)", description: "Efficient for small/nearly sorted data" },
+          { name: "Selection Sort", complexity: "O(n²)", description: "Selects minimum element repeatedly" },
+          { name: "Merge Sort", complexity: "O(n log n)", description: "Stable Divide & Conquer" },
+          { name: "Quick Sort", complexity: "O(n log n)", description: "Divide & Conquer with random pivot" },
+          { name: "Heap Sort", complexity: "O(n log n)", description: "Uses Binary Heap structure" },
+          { name: "Bucket Sort", complexity: "O(n+k)", description: "Distributes elements into buckets" },
+      ]
+  },
+  {
+      name: "Graph Algorithms",
+      algorithms: [
+          { name: "BFS", complexity: "O(V + E)", description: "Breadth-First Search traversal" },
+          { name: "DFS", complexity: "O(V + E)", description: "Depth-First Search traversal" },
+          { name: "Dijkstra", complexity: "O(E log V)", description: "Shortest path with non-negative weights" },
+          { name: "Bellman-Ford", complexity: "O(V·E)", description: "Handles negative weights" },
+          { name: "Floyd-Warshall", complexity: "O(V³)", description: "All-pairs shortest paths" },
+          { name: "Euler Tour", complexity: "O(E)", description: "Visits every edge exactly once" },
+      ]
+  },
+  {
+      name: "Dynamic Programming",
+      algorithms: [
+          { name: "Fibonacci", complexity: "O(n)", description: "Memoization / Tabulation" },
+          { name: "Max Subarray", complexity: "O(n)", description: "Maximum sum contiguous subarray" },
+          { name: "LCS", complexity: "O(m·n)", description: "Longest Common Subsequence" },
+          { name: "Edit Distance", complexity: "O(m·n)", description: "Levenshtein Distance" },
+          { name: "Knapsack (0/1)", complexity: "O(n·W)", description: "Maximize value with weight limit" },
+          { name: "LIS", complexity: "O(n²)", description: "Longest Increasing Subsequence" },
+          { name: "Subset Sum", complexity: "O(n·S)", description: "Subset summing to target S" },
+          { name: "Matrix Chain", complexity: "O(n³)", description: "Optimal matrix multiplication order" },
+          { name: "Jump Game", complexity: "O(n)", description: "Minimum jumps to reach end" },
+      ]
+  },
+  {
+      name: "Data Structures",
+      algorithms: [
+          { name: "Stack", complexity: "O(1)", description: "LIFO (Last In First Out)" },
+          { name: "Queue", complexity: "O(1)", description: "FIFO (First In First Out)" },
+          { name: "Binary Search Tree", complexity: "O(log n)", description: "Search, Insert, Delete operations" },
+          { name: "Min-Heap (PQ)", complexity: "O(log n)", description: "Priority Queue implementation" },
+          { name: "Union Find", complexity: "O(α(n))", description: "Path Compression & Union by Rank" },
+          { name: "2-3 Tree", complexity: "O(log n)", description: "Balanced Tree Structure" },
+      ]
+  },
+];

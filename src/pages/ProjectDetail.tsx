@@ -1,150 +1,124 @@
 import { lazy, Suspense, useEffect } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft, ExternalLink, Github, Play } from "lucide-react";
-import { useParams, useNavigate } from "react-router-dom";
-import { projectsData } from "@/data/projects";
+import { Link, useParams } from "react-router-dom";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import Header from "@/components/Header";
+import { profile } from "@/data/profile";
+import { projectsData } from "@/data/projects";
+import { useScrollToHash } from "@/hooks/use-scroll-to-hash";
+import NotFound from "@/pages/NotFound";
 
-// Only two projects have interactive demos, so load them on demand.
-const RuntimeSimulation = lazy(() => import("@/components/project/RuntimeSimulation"));
-const AlgorithmsOverview = lazy(() => import("@/components/project/AlgorithmsOverview"));
-const FileSystemSimulation = lazy(() => import("@/components/project/FileSystemSimulation"));
-const ProcessSchedulingSimulation = lazy(() => import("@/components/project/ProcessSchedulingSimulation"));
+const demos: Record<string, ReturnType<typeof lazy>> = {
+  "crater-rover": lazy(() => import("@/components/YardMap")),
+  "triple-pendulum": lazy(() => import("@/components/Pendulum")),
+  "eth-algorithms": lazy(() => import("@/components/project/AlgorithmsDemo")),
+  "system-programming": lazy(() => import("@/components/project/SchedulerDemo")),
+};
 
 const ProjectDetail = () => {
-    const { slug } = useParams<{ slug: string }>();
-    const navigate = useNavigate();
+  const { slug } = useParams<{ slug: string }>();
+  useScrollToHash();
 
-    useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
-    }, [slug]);
+  const pages = projectsData.filter((p) => p.content);
+  const index = pages.findIndex((p) => p.slug === slug);
+  const project = pages[index];
 
-    const project = projectsData.find((p) => p.slug === slug);
+  useEffect(() => {
+    if (!project) return;
+    document.title = `${project.title}, ${profile.name}`;
+    return () => { document.title = profile.name; };
+  }, [project]);
 
-    if (!project) {
-        return (
-            <div className="min-h-screen bg-background">
-                <Navbar />
-                <main className="mx-auto flex min-h-[70vh] max-w-5xl flex-col items-start justify-center px-5">
-                    <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">This project doesn't exist</h1>
-                    <p className="mt-4 text-muted-foreground">The link may be outdated. All projects are listed on the home page.</p>
-                    <button
-                        onClick={() => navigate("/#work")}
-                        className="mt-8 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
-                    >
-                        Show all projects
-                    </button>
-                </main>
-                <Footer />
+  if (!project) {
+    return <NotFound title="This project doesn't exist" text="The link may be outdated. All projects are listed on the home page." />;
+  }
+
+  const { content } = project;
+  const Demo = demos[project.slug];
+  const next = pages[(index + 1) % pages.length];
+  const facts = [
+    ["Role", project.role],
+    ["Award", project.award],
+    ["Year", project.year],
+    ["Built with", project.stack.join(", ")],
+  ].filter(([, v]) => v);
+
+  return (
+    <>
+      <Header />
+      <main id="main" className="page pb-24 pt-6 md:pt-12">
+        <Link to="/#work" className="link font-medium">All projects</Link>
+        <div className="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[8fr_4fr]">
+          <div>
+            <h1 className="max-w-[20ch] text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">{project.title}</h1>
+            <p className="mt-6 max-w-prose text-lg text-muted sm:text-xl sm:leading-relaxed">{project.summary}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.liveLink && (
+                <>
+                  <a href="/numcs-quest/en.html" className="btn-sign">Play in English</a>
+                  <a href={project.liveLink} className="btn-line">Auf Deutsch spielen</a>
+                </>
+              )}
+              {project.link && (
+                <a href={project.link} target="_blank" rel="noopener noreferrer" className="btn-line">Code on GitHub</a>
+              )}
             </div>
-        );
-    }
-
-    const c = project.content;
-    const isGame = project.slug === "numcs-quest";
-
-    return (
-        <div className="min-h-screen bg-background overflow-x-hidden">
-            <Navbar />
-            <main className="mx-auto max-w-5xl px-5 pb-24 pt-28 md:pt-36">
-                <button
-                    onClick={() => navigate("/#work")}
-                    className="group mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                >
-                    <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-                    All projects
-                </button>
-
-                <motion.header
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
-                    <p className="text-sm text-muted-foreground">{project.category}</p>
-                    <h1 className="mt-3 max-w-[18ch] font-display text-4xl font-bold leading-[1.05] tracking-[-0.02em] md:text-6xl">
-                        {project.title}
-                    </h1>
-                    {project.award && <p className="mt-5 text-base font-medium text-foreground/90">{project.award}</p>}
-                    <p className="mt-6 max-w-[40rem] text-lg leading-relaxed text-muted-foreground">{project.description}</p>
-
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
-                        {project.liveLink && (
-                            <a
-                                href={project.liveLink}
-                                className="inline-flex items-center gap-2.5 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background transition-opacity hover:opacity-90"
-                            >
-                                {isGame ? <Play className="h-4 w-4 fill-current" /> : <ExternalLink className="h-4 w-4" />}
-                                {isGame ? "Play in your browser" : "Open live demo"}
-                            </a>
-                        )}
-                        {project.link && project.link !== "#" && (
-                            <a
-                                href={project.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`inline-flex items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${project.liveLink ? "border border-white/15 hover:border-white/40" : "bg-foreground text-background hover:opacity-90"}`}
-                            >
-                                <Github className="h-4 w-4" />
-                                View on GitHub
-                            </a>
-                        )}
-                    </div>
-                    <p className="mt-6 text-sm text-muted-foreground/80">{project.tech.join(", ")}</p>
-                </motion.header>
-
-                {isGame && (
-                    <a href={project.liveLink} className="mt-12 block overflow-hidden rounded-lg border border-white/10" aria-label="Play NumCS Quest">
-                        <img src="/numcs-quest/preview.webp" width={1920} height={1200} alt="NumCS Quest home screen" className="block h-auto w-full" />
-                    </a>
-                )}
-
-                {c?.overview && (
-                    <section className="mt-16 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-[12rem_1fr]">
-                        <h2 className="font-display text-lg font-semibold">Overview</h2>
-                        <p className="max-w-[42rem] leading-relaxed text-muted-foreground">{c.overview}</p>
-                    </section>
-                )}
-                {c?.challenges && c?.solutions && (
-                    <section className="mt-12 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-[12rem_1fr]">
-                        <h2 className="font-display text-lg font-semibold">Problems and how I solved them</h2>
-                        <ul className="max-w-[42rem] space-y-6">
-                            {c.challenges.map((ch, i) => (
-                                <li key={ch}>
-                                    <p className="font-medium text-foreground/90">{ch}</p>
-                                    {c.solutions![i] && <p className="mt-1.5 leading-relaxed text-muted-foreground">{c.solutions![i]}</p>}
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
-                {c?.results && (
-                    <section className="mt-12 grid gap-6 border-t border-white/10 pt-8 md:grid-cols-[12rem_1fr]">
-                        <h2 className="font-display text-lg font-semibold">Result</h2>
-                        <p className="max-w-[42rem] leading-relaxed text-muted-foreground">{c.results}</p>
-                    </section>
-                )}
-
-                {project.slug === "eth-algorithms" && (
-                    <div className="mt-16 space-y-16">
-                        <Suspense fallback={null}>
-                            <RuntimeSimulation />
-                            <AlgorithmsOverview />
-                        </Suspense>
-                    </div>
-                )}
-                {project.slug === "system-programming" && (
-                    <div className="mt-16 space-y-8">
-                        <Suspense fallback={null}>
-                            <FileSystemSimulation />
-                            <ProcessSchedulingSimulation />
-                        </Suspense>
-                    </div>
-                )}
-            </main>
-            <Footer />
+          </div>
+          <dl className="space-y-4 border-t-2 border-ink pt-5 lg:self-end">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-semibold">{k}</dt>
+                <dd className="text-muted">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-    );
+
+        {project.slug === "numcs-quest" && (
+          <img src="/numcs-quest/preview.webp" width={1920} height={1200} alt="NumCS Quest home screen with the map of eleven worlds" className="mt-14 h-auto w-full rounded-md" />
+        )}
+        {project.slug === "crater-rover" && Demo && (
+          <div className="mx-auto mt-14 max-w-5xl"><Suspense fallback={null}><Demo /></Suspense></div>
+        )}
+
+        <p className="mt-16 max-w-[44rem] text-lg leading-relaxed">{content!.overview}</p>
+        {content!.parts.length > 0 && (
+          <div className="mt-14 grid gap-x-14 gap-y-10 md:grid-cols-2">
+            {content!.parts.map((part) => (
+              <section key={part.title}>
+                <h2 className="text-xl font-semibold leading-snug sm:text-2xl">{part.title}</h2>
+                <p className="mt-3 max-w-prose text-muted">{part.text}</p>
+              </section>
+            ))}
+          </div>
+        )}
+        {project.slug === "crater-rover" && (
+          <figure className="mx-auto mt-16 max-w-5xl">
+            <img src="/yard/slope.webp" width={1440} height={987} loading="lazy" alt="Slope map of the same terrain" className="h-auto w-full" />
+            <figcaption className="mt-3 text-[0.9375rem] text-muted">Slope of the same terrain. Red is steeper than the 20° limit.</figcaption>
+          </figure>
+        )}
+        {content!.result && (
+          <section className="mt-16 bg-sage p-6 sm:p-10">
+            <h2 className="text-xl font-semibold sm:text-2xl">Result</h2>
+            <p className="mt-3 max-w-[44rem] text-lg">{content!.result}</p>
+          </section>
+        )}
+        {project.slug !== "crater-rover" && Demo && (
+          <div className={project.slug === "triple-pendulum" ? "mt-16 max-w-xl" : "mt-16"}>
+            <Suspense fallback={null}><Demo /></Suspense>
+            {project.slug === "triple-pendulum" && (
+              <p className="mt-3 text-[0.9375rem] text-muted">The easy version: three rods hanging down, using the simplified model from the repository.</p>
+            )}
+          </div>
+        )}
+
+        <p className="mt-20 border-t border-rule pt-6 text-lg">
+          Next project: <Link to={`/projects/${next.slug}`} className="link font-semibold">{next.title}</Link>
+        </p>
+      </main>
+      <Footer />
+    </>
+  );
 };
 
 export default ProjectDetail;

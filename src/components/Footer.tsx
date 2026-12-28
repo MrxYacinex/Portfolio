@@ -1,8 +1,28 @@
+import { profile } from "@/data/profile";
+
 const Footer = () => (
-  <footer className="border-t border-white/[0.06]">
-    <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-xs text-muted-foreground/70">
-      <span>© {new Date().getFullYear()} Yacine Tadjine</span>
-      <span>Zürich</span>
+  <footer id="contact" className="bg-ink text-paper">
+    <div className="page grid gap-10 py-16 md:grid-cols-2 md:py-24">
+      <div>
+        <h2 className="h-section">Get in touch</h2>
+        <p className="mt-4 max-w-md text-paper/80">
+          About an internship, a project or the rover. I'm based in Zürich.
+        </p>
+      </div>
+      <div className="md:justify-self-end">
+        <a href={`mailto:${profile.email}`} className="btn-sign text-lg">
+          {profile.email}
+        </a>
+        <ul className="mt-6 flex gap-7">
+          {profile.links.map((l) => (
+            <li key={l.label}>
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 font-medium underline decoration-sign decoration-2 underline-offset-4 hover:text-sign">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </footer>
 );
