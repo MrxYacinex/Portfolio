@@ -8,7 +8,9 @@
 //   POST   /api/nq/login      { name, pass }        -> { name, token }
 //   POST   /api/nq/logout                            (Bearer token)
 //   GET    /api/nq/state                             (Bearer token) -> { data, updated }
-//   PUT    /api/nq/state      { data }               (Bearer token) -> { updated }
+//   PUT    /api/nq/state      { data, base }         (Bearer token) -> { updated }
+//          `base` is the `updated` value the client last saw (0 = none). If the stored state is
+//          newer, nothing is written and the answer is 409 { error: 'conflict', data, updated }.
 //   POST   /api/nq/delete     { pass }               (Bearer token) deletes the account and its data
 
 const SESSION_DAYS = 180;
@@ -50,14 +52,22 @@ function sameString(a, b) {
 // fixed-window limiter stored in D1: at most `max` hits per `windowS` seconds for `key`
 async function limited(db, key, max, windowS) {
   const now = Date.now();
-  const row = await db.prepare('SELECT count, until FROM nq_limits WHERE key = ?').bind(key).first();
-  if (!row || row.until < now) {
-    await db.prepare('INSERT OR REPLACE INTO nq_limits (key, count, until) VALUES (?, 1, ?)').bind(key, now + windowS * 1000).run();
-    return false;
-  }
-  if (row.count >= max) return true;
-  await db.prepare('UPDATE nq_limits SET count = count + 1 WHERE key = ?').bind(key).run();
-  return false;
+  const row = await db.prepare(
+    `INSERT INTO nq_limits (key, count, until) VALUES (?1, 1, ?2)
+     ON CONFLICT (key) DO UPDATE SET
+       count = CASE WHEN until < ?3 THEN 1 ELSE count + 1 END,
+       until = CASE WHEN until < ?3 THEN ?2 ELSE until END
+     RETURNING count`).bind(key, now + windowS * 1000, now).first();
+  return row.count > max;
+}
+
+// One IPv6 customer usually controls a whole /64, so limit by that prefix instead of the address.
+function clientNet(ip) {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::');
+  const h = head ? head.split(':') : [], t = tail ? tail.split(':') : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return full.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 
 async function body(request) {
@@ -96,10 +106,11 @@ export async function onRequest({ request, env, params }) {
   const origin = request.headers.get('origin');
   if (origin && origin !== new URL(request.url).origin) return fail(403, 'origin');
 
-  if (!schemaReady) { await db.batch(SCHEMA.map(s => db.prepare(s))); schemaReady = true; }
-  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const ip = clientNet(request.headers.get('cf-connecting-ip') || 'local');
 
   try {
+    if (!schemaReady) { await db.batch(SCHEMA.map(s => db.prepare(s))); schemaReady = true; }
+
     if (path === 'health' && method === 'GET') return json({ ok: true });
 
     if (path === 'register' && method === 'POST') {
@@ -108,19 +119,25 @@ export async function onRequest({ request, env, params }) {
       if (await limited(db, 'reg:' + ip, 10, 3600)) return fail(429, 'rate');
       if (await db.prepare('SELECT 1 FROM nq_users WHERE name = ?').bind(c.name).first()) return fail(409, 'taken');
       const salt = randomB64(16);
-      await db.prepare('INSERT INTO nq_users (name, salt, hash, created) VALUES (?, ?, ?, ?)')
+      const ins = await db.prepare('INSERT OR IGNORE INTO nq_users (name, salt, hash, created) VALUES (?, ?, ?, ?)')
         .bind(c.name, salt, await pbkdf2(c.pass, salt), Date.now()).run();
+      if (!ins.meta.changes) return fail(409, 'taken');   // someone else took the name in the meantime
       return json({ name: c.name, token: await newSession(db, c.name) });
     }
 
     if (path === 'login' && method === 'POST') {
       const c = credentials(await body(request));
       if (!c) return fail(401, 'wrong');
-      if (await limited(db, 'login:' + c.name, 10, 900) || await limited(db, 'loginip:' + ip, 50, 900)) return fail(429, 'rate');
+      // Per name *and* network, so nobody can lock someone else out of their account.
+      const tries = 'login:' + c.name + '@' + ip;
+      if (await limited(db, 'loginip:' + ip, 50, 900) || await limited(db, tries, 10, 900)) return fail(429, 'rate');
       const u = await db.prepare('SELECT salt, hash FROM nq_users WHERE name = ?').bind(c.name).first();
       const h = await pbkdf2(c.pass, u ? u.salt : 'no-such-user');
       if (!u || !sameString(h, u.hash)) return fail(401, 'wrong');
-      await db.prepare('DELETE FROM nq_sessions WHERE expires < ?').bind(Date.now()).run();
+      await db.batch([
+        db.prepare('DELETE FROM nq_sessions WHERE expires < ?').bind(Date.now()),
+        db.prepare('DELETE FROM nq_limits WHERE until < ? OR key = ?').bind(Date.now(), tries),
+      ]);
       return json({ name: c.name, token: await newSession(db, c.name) });
     }
 
@@ -143,10 +160,20 @@ export async function onRequest({ request, env, params }) {
       let b; try { b = JSON.parse(text); } catch { return fail(400, 'invalid'); }
       if (!b || typeof b.data !== 'object' || b.data === null || Array.isArray(b.data)) return fail(400, 'invalid');
       if (await limited(db, 'put:' + who.name, 120, 3600)) return fail(429, 'rate');
-      const updated = Date.now();
-      await db.prepare('INSERT OR REPLACE INTO nq_states (name, data, updated) VALUES (?, ?, ?)')
-        .bind(who.name, JSON.stringify(b.data), updated).run();
-      return json({ updated });
+      const data = JSON.stringify(b.data);
+      if (b.base === undefined) {   // pages opened before `base` existed
+        const updated = Date.now();
+        await db.prepare('INSERT OR REPLACE INTO nq_states (name, data, updated) VALUES (?, ?, ?)').bind(who.name, data, updated).run();
+        return json({ updated });
+      }
+      if (!Number.isSafeInteger(b.base) || b.base < 0) return fail(400, 'invalid');
+      const updated = Math.max(Date.now(), b.base + 1);
+      const w = b.base === 0
+        ? await db.prepare('INSERT OR IGNORE INTO nq_states (name, data, updated) VALUES (?, ?, ?)').bind(who.name, data, updated).run()
+        : await db.prepare('UPDATE nq_states SET data = ?, updated = ? WHERE name = ? AND updated = ?').bind(data, updated, who.name, b.base).run();
+      if (w.meta.changes) return json({ updated });
+      const row = await db.prepare('SELECT data, updated FROM nq_states WHERE name = ?').bind(who.name).first();
+      return json({ error: 'conflict', data: row ? JSON.parse(row.data) : null, updated: row ? row.updated : 0 }, 409);
     }
 
     if (path === 'delete' && method === 'POST') {

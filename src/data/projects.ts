@@ -115,7 +115,6 @@ export const projectsData: Project[] = [
         category: "Computer Vision & AI",
         description: "Intelligent bot using computer vision and machine learning to play games autonomously. Real-time screen capture and object detection.",
         tech: ["Python", "OpenCV", "TensorFlow", "Computer Vision"],
-        link: "https://github.com/MrxYacinex/MegaGay"
     },
     {
         slug: "eth-algorithms",

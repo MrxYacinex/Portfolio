@@ -8,6 +8,10 @@
 <meta property="og:title" content="NumCS Quest – learn numerical methods as a game">
 <meta property="og:description" content="Quiz and coding tasks with real Python in the browser, auto-graded.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://portfolio-427.pages.dev/numcs-quest/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="de" href="index.html">
 <link rel="icon" type="image/png" href="/favicon.png?v=2">
 <style>:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
@@ -2149,6 +2153,8 @@ function cheat(wid) {
 
 /* ---------------- ACCOUNT & SYNC (only where /api/nq exists, i.e. on the website) ---------------- */
 const AUTH_KEY = 'numcsquest.auth';
+const OWNER_KEY = 'numcsquest.owner';           // account the progress in this browser belongs to
+const STASH_KEY = 'numcsquest.stash.';          // + name: progress set aside when another account signs in
 function mergeState(a, b) {
   const A = Object.assign(fresh(), a || {}), B = Object.assign(fresh(), b || {});
   const newer = (B.t || 0) > (A.t || 0) ? B : A;
@@ -2182,9 +2188,9 @@ function mergeState(a, b) {
   return m;
 }
 var SYNC = {
-  api: '/api/nq', on: false, auth: null, dirty: false, timer: null, last: 0, busy: false,
+  api: '/api/nq', on: false, auth: null, dirty: false, timer: null, last: 0, busy: false, base: 0,
   async init() {
-    try { this.auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) {}
+    try { this.auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); if (this.auth && !localStorage.getItem(OWNER_KEY)) localStorage.setItem(OWNER_KEY, this.auth.name); } catch (e) {}
     if (!/^https?:$/.test(location.protocol)) return;
     try {
       const r = await fetch(this.api + '/health', { cache: 'no-store' });
@@ -2200,23 +2206,37 @@ var SYNC = {
     const r = await fetch(this.api + '/' + path, { method: method || 'GET', headers: h, body: data === undefined ? undefined : JSON.stringify(data), cache: 'no-store', keepalive: !!keepalive });
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (r.status === 401 && path !== 'login' && path !== 'delete' && this.auth) { this.forget(); toast(L_ACC.expired); }
-    if (!r.ok) { const err = new Error(j.error || 'http'); err.code = j.error || 'network'; throw err; }
+    if (!r.ok) { const err = new Error(j.error || 'http'); err.code = j.error || 'network'; err.body = j; throw err; }
     return j;
   },
   forget() { this.auth = null; try { localStorage.removeItem(AUTH_KEY); } catch (e) {} renderHud(); },
+  store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} },
+  // Progress of one account must not leak into another one on a shared computer. Progress made
+  // without any account is taken over by the first account that signs in.
+  adopt(name) {
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+    const owner = get(OWNER_KEY), switched = !!owner && owner !== name;
+    if (switched) { set(STASH_KEY + owner, JSON.stringify(S)); S = fresh(); }
+    try { const own = JSON.parse(get(STASH_KEY + name)); if (own) S = mergeState(S, own); } catch (e) {}
+    this.store(); set(OWNER_KEY, name); set(STASH_KEY + name, null);
+    return switched;
+  },
   async signIn(mode, name, pass) {
     const j = await this.req(mode, 'POST', { name, pass });
     this.auth = { name: j.name, token: j.token };
     try { localStorage.setItem(AUTH_KEY, JSON.stringify(this.auth)); } catch (e) {}
+    this.base = 0; this.dirty = false; this.last = 0;
+    if (this.adopt(j.name) && CUR) go('home');   // leave rooms that still show the other account's drafts
     await this.pull(); renderHud();
   },
   async pull() {
     if (!this.auth) return;
     try {
       const j = await this.req('state');
+      this.base = j.updated || 0;
       if (j.data) {
-        S = mergeState(S, j.data);
-        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+        S = mergeState(S, j.data); this.store();
         if (CUR && ['home', 'world', 'badges'].includes(CUR.view)) go(CUR.view, CUR.arg); else renderHud();
       }
       this.dirty = true; await this.push();
@@ -2230,9 +2250,21 @@ var SYNC = {
   async push(keepalive) {
     if (!this.auth || !this.dirty || this.busy) return;
     clearTimeout(this.timer); this.busy = true; this.dirty = false;
-    try { await this.req('state', 'PUT', { data: S }, keepalive); this.last = Date.now(); }
-    catch (e) { this.dirty = true; if (e.code !== 'auth') this.timer = setTimeout(() => this.push(), 30000); }
+    let wait = 4000;
+    try {
+      for (let n = 0; ; n++) {
+        try { this.base = (await this.req('state', 'PUT', { data: S, base: this.base }, keepalive)).updated; break; }
+        catch (e) {
+          // another device saved in the meantime: merge its progress and try again
+          if (e.code !== 'conflict' || n >= 3) throw e;
+          this.base = e.body.updated;
+          if (e.body.data) { S = mergeState(S, e.body.data); this.store(); renderHud(); }
+        }
+      }
+      this.last = Date.now();
+    } catch (e) { this.dirty = true; wait = 30000; }
     finally { this.busy = false; }
+    if (this.dirty && this.auth) { clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), wait); }
   },
 };
 document.addEventListener('visibilitychange', () => {
@@ -2278,7 +2310,7 @@ function accountView() {
     $('#acc-out').onclick = async () => { await SYNC.push(); try { await SYNC.req('logout', 'POST', {}); } catch (e) {} SYNC.forget(); close(); toast('Signed out – your progress stays in this browser.'); };
     $('#acc-delf').onsubmit = async e => {
       e.preventDefault();
-      try { await SYNC.req('delete', 'POST', { pass: $('#acc-dp').value }); SYNC.forget(); close(); toast('Account deleted.'); }
+      try { await SYNC.req('delete', 'POST', { pass: $('#acc-dp').value }); SYNC.forget(); try { localStorage.removeItem(OWNER_KEY); } catch (e) {} close(); toast('Account deleted.'); }
       catch (err) { msg(errText(err)); }
     };
   }

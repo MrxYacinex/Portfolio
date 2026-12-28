@@ -78,7 +78,7 @@ const RuntimeSimulation = () => {
 
     // Generate chart data - static background curve
     const chartData = Array.from({ length: 51 }, (_, i) => {
-        const point: any = { x: i };
+        const point: Record<string, number> = { x: i };
         algorithms.forEach(alg => {
             point[alg.id] = alg.func(i);
         });

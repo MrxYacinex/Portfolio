@@ -6,16 +6,18 @@ const MAIN = ["crater-rover", "bubbe-ai", "system-programming"];
 const main = MAIN.map((s) => projectsData.find((p) => p.slug === s)!).filter(Boolean);
 const more = projectsData.filter((p) => !MAIN.includes(p.slug) && p.slug !== "numcs-quest");
 
-/** Projects with a write-up get their own page; the rest go straight to GitHub. */
+/** Projects with a write-up get their own page; the rest go to GitHub, or stay plain text without a link. */
 const ProjectLink = ({ p, className, children }: { p: Project; className?: string; children: React.ReactNode }) =>
   p.content ? (
     <Link to={`/projects/${p.slug}`} className={className}>
       {children}
     </Link>
-  ) : (
+  ) : p.link ? (
     <a href={p.link} target="_blank" rel="noopener noreferrer" className={className}>
       {children}
     </a>
+  ) : (
+    <div className={className}>{children}</div>
   );
 
 const Projects = () => (
@@ -51,8 +53,12 @@ const Projects = () => (
             <span className="font-medium text-foreground">{p.title.split(/ [–-] /)[0]}</span>
             <span className="text-[15px] text-muted-foreground">{p.description.split(". ")[0].replace(/\.$/, "")}.</span>
             <span className="hidden items-center gap-1 text-xs text-muted-foreground/70 transition-colors group-hover:text-foreground sm:inline-flex">
-              {p.content ? "Details" : "GitHub"}
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              {(p.content || p.link) && (
+                <>
+                  {p.content ? "Details" : "GitHub"}
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </>
+              )}
             </span>
           </ProjectLink>
         </li>
