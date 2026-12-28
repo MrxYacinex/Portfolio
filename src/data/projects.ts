@@ -30,14 +30,14 @@ export const projectsData: Project[] = [
     year: "2025 to now",
     featured: true,
     summary:
-      "More than 70 students built ETH's first autonomous rover for the European Rover Challenge. I lead the team's AI and software: planning a route, following it, and recognising objects on the way.",
-    role: "Team lead, AI and software architecture",
+      "More than 70 students built ETH's first autonomous rover for the European Rover Challenge. I lead navigation: planning a safe route and making the rover follow it.",
+    role: "Navigation lead",
     award: "Best autonomous navigation, European Rover Challenge 2026",
     stack: ["ROS 2 Jazzy", "Gazebo Harmonic", "Python", "C++", "NumPy", "Computer vision"],
     link: "https://github.com/MrxYacinex/navigation_and_controls",
     content: {
       overview:
-        "CRATER is ETH Zürich's student team for the European Rover Challenge, where a rover crosses a simulated Mars landscape on its own. I lead the team and am responsible for the AI and software architecture. The navigation code is public, and the map on this page runs the same planning method on the same terrain data.",
+        "CRATER is ETH Zürich's student team for the European Rover Challenge, where a rover crosses a simulated Mars landscape on its own. I lead navigation. The code is public, and the map on this page runs the same planning method on the same terrain data.",
       parts: [
         {
           title: "From a terrain scan to a map the rover can use",

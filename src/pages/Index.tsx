@@ -44,7 +44,7 @@ const Index = () => {
               I write the software that lets a rover find its own way.
             </h1>
             <p className="mt-6 max-w-prose text-lg text-muted">
-              I'm Yacine, a computer science student at ETH Zürich. I lead AI and software for CRATER, the student team with the best autonomous navigation at the European Rover Challenge 2026. I also like to turn hard subjects into things people can try.
+              I'm Yacine, a computer science student at ETH Zürich. I lead navigation at CRATER, the student team with the best autonomous navigation at the European Rover Challenge 2026. I also like to turn hard subjects into things people can try.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={`mailto:${profile.email}`} className="btn-sign">Email me</a>

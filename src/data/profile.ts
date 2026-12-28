@@ -9,9 +9,9 @@ export const profile = {
   ],
   roles: [
     {
-      title: "Team lead, AI and software",
+      title: "Navigation lead",
       place: "CRATER, ETH Zürich",
-      text: "Responsible for the software architecture of an autonomous rover built by more than 70 students for the European Rover Challenge.",
+      text: "Leads route planning and path following for ETH's first autonomous rover, built by more than 70 students for the European Rover Challenge.",
     },
   ],
   education: [
